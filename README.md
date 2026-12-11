@@ -16,7 +16,7 @@ Zero-dependency shared ESM library for [Magpie](https://github.com/yetone/magpie
 | `MAGPIE_STATE_DIR` | `~/.local/share/magpie` | Base directory for persistent state ledgers |
 | `MAGPIE_CACHE_DIR` | `~/.cache/magpie` | Base directory for local snapshots & kill switches |
 | `MAGPIE_WORKSPACE` | *(auto-detect)* | Optional workspace root containing CLI adapters |
-| `MAGPIE_ENV_FILE` | `<workspace>/profiles/common/common.sh` | Optional shell env file for `${ENV}` secret resolution |
+| `MAGPIE_ENV_FILE` | *(none)* | Optional explicit env file (credentials are passed by Magpie via plugin `options.env` / `auth` hooks) |
 | `MAGPIE_PYTHON` | `command -v python3` | Runtime Python 3 executable override |
 | `MAGPIE_USAGE_SIDECAR` | `1` | Set to `0` to disable background usage sidecar polling |
 | `MAGPIE_BILLING_STATE_DIR` | `<state>/billing-guard` | Billing protection state directory |

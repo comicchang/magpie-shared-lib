@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   defaultStateBaseDir,
   defaultCacheBaseDir,
+  extractPluginEnv,
   findWorkspaceRoot,
   resolveEnvFile,
   readSecretFromEnv,
@@ -48,7 +49,7 @@ describe("_shared/runtime — 通用运行时原语（零供应商/零仓库名�
     expect(findWorkspaceRoot("scripts/missing.py", { env: {}, startDir: tmp })).toBe("");
   });
 
-  it("resolveEnvFile & readSecretFromEnv: process.env > MAGPIE_ENV_FILE / envFile > repo common.sh（自动剥外层引号、拦截哨兵）", () => {
+  it("resolveEnvFile / extractPluginEnv / readSecretFromEnv: 绝不隐式读 common.sh 或 Magpie 配置文件，仅接受宿主 options.env / process.env / 显式 envFile", () => {
     const envPath = join(tmp, "custom.env");
     writeFileSync(
       envPath,
@@ -61,13 +62,25 @@ describe("_shared/runtime — 通用运行时原语（零供应商/零仓库名�
 
     expect(resolveEnvFile({ envFile: envPath, repoRoot: tmp, env: {} })).toBe(envPath);
     expect(resolveEnvFile({ repoRoot: tmp, env: { MAGPIE_ENV_FILE: envPath } })).toBe(envPath);
-    expect(resolveEnvFile({ repoRoot: tmp, env: {} })).toBe(join(tmp, "profiles", "common", "common.sh"));
+    expect(resolveEnvFile({ repoRoot: tmp, env: {} })).toBe("");
 
     expect(readSecretFromEnv("CUSTOM_TOKEN", { envFile: envPath, env: {} })).toBe("tok_quoted_123");
     expect(readSecretFromEnv("SINGLE_TOKEN", { envFile: envPath, env: {} })).toBe("tok_single_456");
     expect(readSecretFromEnv("CUSTOM_TOKEN", { envFile: envPath, env: { CUSTOM_TOKEN: "from_env" } })).toBe("from_env");
     expect(readSecretFromEnv("SENTINEL_TOKEN", { envFile: envPath, env: {}, sentinel: "FILL_ME_IN" })).toBe("");
     expect(readSecretFromEnv("MISSING_TOKEN", { envFile: envPath, env: {} })).toBe("");
+
+    expect(
+      extractPluginEnv({
+        env: { FOO_KEY: "sk-foo", PLACEHOLDER: "__FILL_ME__", TEMPLATE: "${BAR}" },
+        a6api: { apiKey: "sk-a6", consoleKey: "tok-c", consoleUid: 43798 },
+      }),
+    ).toEqual({
+      FOO_KEY: "sk-foo",
+      A6API_API_KEY: "sk-a6",
+      A6API_CONSOLE_API_KEY: "tok-c",
+      A6API_CONSOLE_UID: "43798",
+    });
   });
 
   it("pyCmd: MAGPIE_PYTHON > DOTAI_PYTHON > command -v python3，并支持自定义 envFile", () => {
