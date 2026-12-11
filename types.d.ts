@@ -15,6 +15,19 @@ export interface SecretOptions extends EnvFileOptions {
   sentinel?: string;
 }
 
+export interface PluginEnvOptions {
+  env?: Record<string, string | number | undefined>;
+  a6api?: {
+    apiKey?: string;
+    modelToken?: string;
+    key?: string;
+    consoleKey?: string;
+    consoleApiKey?: string;
+    consoleUid?: string | number;
+    uid?: string | number;
+  };
+}
+
 export interface PyCmdOptions {
   envFile?: string;
   scriptsDir?: string;
@@ -33,6 +46,7 @@ export declare const DEFAULT_LISTEN_RETRY_WINDOW_MS: number;
 
 export declare function defaultStateBaseDir(env?: Record<string, string | undefined>): string;
 export declare function defaultCacheBaseDir(env?: Record<string, string | undefined>): string;
+export declare function extractPluginEnv(opts?: PluginEnvOptions, cfg?: { sentinel?: string }): Record<string, string>;
 export declare function findWorkspaceRoot(markerRel: string, opts?: WorkspaceOptions): string;
 export declare function resolveEnvFile(opts?: EnvFileOptions): string;
 export declare function readSecretFromEnv(name: string, opts?: SecretOptions): string;
