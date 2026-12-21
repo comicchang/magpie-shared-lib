@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   classifyDomain,
   clearUsageJsonlCaches,
+  loadDomainConfig,
   matchesDomain,
   startUsageSidecarPoller,
   summarizeUsageJsonl,
@@ -30,6 +31,35 @@ describe("usage-jsonl domain classifier", () => {
     expect(matchesDomain("relay-alpha", "relay")).toBe(true);
     expect(matchesDomain("codex", "relay")).toBe(false);
     expect(matchesDomain("codex", "all")).toBe(true);
+  });
+
+  test("supports lazy domainConfig loaded from MAGPIE_STATIONS_FILE", () => {
+    const dir = mkdtempSync(join(tmpdir(), "magpie-domain-overlay-"));
+    const stationsPath = join(dir, "stations.json");
+    const prev = process.env.MAGPIE_STATIONS_FILE;
+    try {
+      writeFileSync(
+        stationsPath,
+        JSON.stringify({
+          schema_version: 1,
+          provider_domains: { "corp-gw": "corp", "corp-gw-remote": "corp" },
+          stations: [{ id: "corp-gw", internal: true, domain: "corp" }],
+        }),
+      );
+      process.env.MAGPIE_STATIONS_FILE = stationsPath;
+      clearUsageJsonlCaches();
+      const cfg = loadDomainConfig({ MAGPIE_STATIONS_FILE: stationsPath });
+      expect(cfg.providerDomains["corp-gw"]).toBe("corp");
+      expect(classifyDomain("corp-gw")).toBe("corp");
+      expect(classifyDomain("corp-gw-remote")).toBe("corp");
+      expect(matchesDomain("corp-gw", "corp")).toBe(true);
+      expect(matchesDomain("corp-gw", "relay")).toBe(false);
+    } finally {
+      if (prev === undefined) delete process.env.MAGPIE_STATIONS_FILE;
+      else process.env.MAGPIE_STATIONS_FILE = prev;
+      clearUsageJsonlCaches();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

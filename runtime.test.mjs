@@ -4,8 +4,14 @@ import { spawnSync } from "node:child_process";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import {
+  envGet,
   defaultStateBaseDir,
   defaultCacheBaseDir,
+  resolveStatePath,
+  resolveCachePath,
+  killSwitchPaths,
+  resolveStationsFile,
+  loadStationsOverlay,
   extractPluginEnv,
   findWorkspaceRoot,
   resolveEnvFile,
@@ -25,11 +31,48 @@ describe("_shared/runtime — 通用运行时原语（零供应商/零仓库名�
     rmSync(tmp, { recursive: true, force: true });
   });
 
-  it("defaultStateBaseDir / defaultCacheBaseDir: MAGPIE_* 优先于 ~/.local/share/dotai & ~/.cache/dotai", () => {
-    expect(defaultStateBaseDir({ MAGPIE_STATE_DIR: "/custom/state" })).toBe("/custom/state");
-    expect(defaultCacheBaseDir({ MAGPIE_CACHE_DIR: "/custom/cache" })).toBe("/custom/cache");
-    expect(defaultStateBaseDir({ MAGPIE_STATE_DIR: "   " })).toBe(join(homedir(), ".local", "share", "dotai"));
-    expect(defaultCacheBaseDir({})).toBe(join(homedir(), ".cache", "dotai"));
+  it("defaultStateBaseDir / defaultCacheBaseDir / envGet / killSwitchPaths: MAGPIE_* 优先，兼容 DOTAI_* 与旧目录回退", () => {
+    expect(envGet(["MAGPIE_FOO", "DOTAI_FOO"], { MAGPIE_FOO: "new", DOTAI_FOO: "old" })).toBe("new");
+    expect(envGet(["MAGPIE_FOO", "DOTAI_FOO"], { DOTAI_FOO: "old" })).toBe("old");
+    expect(defaultStateBaseDir({ MAGPIE_STATE_DIR: "/custom/state", DOTAI_STATE_DIR: "/old/state" })).toBe("/custom/state");
+    expect(defaultStateBaseDir({ DOTAI_STATE_DIR: "/old/state" })).toBe("/old/state");
+    expect(defaultCacheBaseDir({ MAGPIE_CACHE_DIR: "/custom/cache", DOTAI_CACHE_DIR: "/old/cache" })).toBe("/custom/cache");
+    expect(defaultCacheBaseDir({ DOTAI_CACHE_DIR: "/old/cache" })).toBe("/old/cache");
+    expect([
+      join(homedir(), ".local", "share", "magpie"),
+      join(homedir(), ".local", "share", "dotai"),
+    ]).toContain(defaultStateBaseDir({ MAGPIE_STATE_DIR: "   " }));
+    expect([
+      join(homedir(), ".cache", "magpie"),
+      join(homedir(), ".cache", "dotai"),
+    ]).toContain(defaultCacheBaseDir({}));
+    expect(resolveStatePath("a6api/state.json", { MAGPIE_STATE_DIR: "/s" })).toBe("/s/a6api/state.json");
+    expect(resolveCachePath("a6api/status.json", { DOTAI_CACHE_DIR: "/c" })).toBe("/c/a6api/status.json");
+    expect(killSwitchPaths("billing-guard.disabled", { MAGPIE_CACHE_DIR: "/c" })).toEqual([
+      "/c/billing-guard.disabled",
+    ]);
+    const dual = killSwitchPaths("billing-guard.disabled", {});
+    expect(dual).toContain(join(homedir(), ".cache", "magpie", "billing-guard.disabled"));
+    expect(dual).toContain(join(homedir(), ".cache", "dotai", "billing-guard.disabled"));
+  });
+
+  it("resolveStationsFile / loadStationsOverlay: 读取外部 JSON overlay 并在缺失时安全退化", () => {
+    const stationsPath = join(tmp, "stations.json");
+    writeFileSync(
+      stationsPath,
+      JSON.stringify({
+        schema_version: 1,
+        provider_domains: { "corp-gw": "internal" },
+        stations: [{ id: "corp-gw", internal: true, domain: "internal" }],
+      }),
+    );
+    expect(resolveStationsFile({ MAGPIE_STATIONS_FILE: stationsPath })).toBe(stationsPath);
+    expect(resolveStationsFile({ DOTAI_STATIONS_FILE: stationsPath })).toBe(stationsPath);
+    const loaded = loadStationsOverlay({ MAGPIE_STATIONS_FILE: stationsPath });
+    expect(loaded.providerDomains["corp-gw"]).toBe("internal");
+    const missing = loadStationsOverlay({ MAGPIE_STATIONS_FILE: join(tmp, "missing.json") });
+    expect(missing.stations).toEqual([]);
+    expect(missing.providerDomains).toEqual({});
   });
 
   it("findWorkspaceRoot: override > MAGPIE_WORKSPACE > DOTAI_REPO > 上溯目录", () => {

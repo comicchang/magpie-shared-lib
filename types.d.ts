@@ -44,8 +44,14 @@ export declare const PYTHON_SHELL_PREFIX: string;
 export declare const DEFAULT_LISTEN_RETRY_MS: number;
 export declare const DEFAULT_LISTEN_RETRY_WINDOW_MS: number;
 
+export declare function envGet(names: string | string[], env?: Record<string, string | undefined>): string;
 export declare function defaultStateBaseDir(env?: Record<string, string | undefined>): string;
 export declare function defaultCacheBaseDir(env?: Record<string, string | undefined>): string;
+export declare function resolveStatePath(subpath: string, env?: Record<string, string | undefined>): string;
+export declare function resolveCachePath(subpath: string, env?: Record<string, string | undefined>): string;
+export declare function killSwitchPaths(filename: string, env?: Record<string, string | undefined>): string[];
+export declare function resolveStationsFile(env?: Record<string, string | undefined>): string;
+export declare function loadStationsOverlay(env?: Record<string, string | undefined>): Record<string, unknown>;
 export declare function extractPluginEnv(opts?: PluginEnvOptions, cfg?: { sentinel?: string }): Record<string, string>;
 export declare function findWorkspaceRoot(markerRel: string, opts?: WorkspaceOptions): string;
 export declare function resolveEnvFile(opts?: EnvFileOptions): string;
@@ -128,6 +134,20 @@ export declare function collectStationKeys(
 ): { keys: Array<{ label: string; token: string; raw: string }>; primaryKey: string; keyCount: number; hasConfiguredKey: boolean };
 export declare function mergeStationEntriesById(entries: StationProbeEntry[]): StationProbeEntry[];
 export declare function probeStation(entry: StationProbeEntry, opts?: StationProbeOptions): Promise<Record<string, unknown>>;
+export declare function loadDomainConfig(env?: Record<string, string | undefined>): {
+  providerDomains: Record<string, string>;
+  excludedRelayProviders: Set<string>;
+};
+export declare function classifyDomain(
+  provider: string,
+  domainConfig?: { providerDomains?: Record<string, string>; excludedRelayProviders?: Set<string> } | null,
+): string | null;
+export declare function matchesDomain(
+  provider: string,
+  domain: string,
+  domainConfig?: { providerDomains?: Record<string, string>; excludedRelayProviders?: Set<string> } | null,
+): boolean;
+export declare function clearUsageJsonlCaches(): void;
 export declare function probeAllStations(
   entries: StationProbeEntry[],
   opts?: StationProbeOptions,

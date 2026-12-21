@@ -5,7 +5,7 @@
  * Magpie's built-in `magpie.read("usage:summary")` bridge endpoint intentionally
  * returns only the global Top-20 models and strips the `provider` prefix from
  * each model row (returning bare `model` + `input`/`output`/`calls`/`cost`).
- * Domain-scoped plugins (Mify, A6API, Relay Stations) therefore cannot filter
+ * Domain-scoped plugins (A6API, Relay Stations) therefore cannot filter
  * accurately or see models ranked below #20 via `usage:summary` alone.
  *
  * This module reads `~/.config/magpie/usage.jsonl` backwards from EOF in 512KB
@@ -30,10 +30,9 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { loadStationsOverlay, resolveStationsFile } from "./runtime.mjs";
 
 export const EXCLUDED_RELAY_PROVIDERS = new Set([
-  "mify",
-  "mify-home",
   "a6api",
   "codex",
   "openai-codex",
@@ -55,6 +54,7 @@ const STOP_AFTER_CONSECUTIVE_OLD = 64;
 
 const priceCache = new Map();
 const summaryCache = new Map();
+let lazyDomainCache = { key: "", cfg: null };
 
 export function defaultUsagePath(env = process.env) {
   const override = typeof env?.MAGPIE_USAGE_PATH === "string" ? env.MAGPIE_USAGE_PATH.trim() : "";
@@ -68,19 +68,54 @@ export function defaultSettingsPath(env = process.env) {
   return join(homedir(), ".config", "magpie", "settings.json");
 }
 
-export function classifyDomain(provider) {
+export function loadDomainConfig(env = process.env) {
+  const overlay = loadStationsOverlay(env);
+  const providerDomains = { ...overlay.providerDomains };
+  const customNonRelay = new Set();
+  for (const [provider, dom] of Object.entries(providerDomains)) {
+    if (dom && dom !== "relay") customNonRelay.add(provider);
+  }
+  return { providerDomains, customNonRelay };
+}
+
+function getLazyDomainConfig(env = process.env) {
+  const file = resolveStationsFile(env);
+  let stamp = "missing";
+  if (file && existsSync(file)) {
+    try {
+      const st = statSync(file);
+      stamp = `${st.mtimeMs}:${st.size}`;
+    } catch {
+      stamp = "unreadable";
+    }
+  }
+  const key = `${file}\0${stamp}`;
+  if (lazyDomainCache.key === key && lazyDomainCache.cfg) {
+    return lazyDomainCache.cfg;
+  }
+  const cfg = loadDomainConfig(env);
+  lazyDomainCache = { key, cfg };
+  return cfg;
+}
+
+export function classifyDomain(provider, domainConfig = null) {
   const p = String(provider || "").trim().toLowerCase();
   if (!p) return null;
-  if (p === "mify" || p === "mify-home") return "mify";
+  const cfg = domainConfig == null ? getLazyDomainConfig() : domainConfig;
+  if (cfg && cfg.providerDomains && cfg.providerDomains[p]) {
+    return cfg.providerDomains[p];
+  }
   if (p === "a6api") return "a6api";
   if (EXCLUDED_RELAY_PROVIDERS.has(p)) return null;
+  if (cfg && cfg.customNonRelay && cfg.customNonRelay.has(p)) return null;
   return "relay";
 }
 
-export function matchesDomain(provider, domain) {
+export function matchesDomain(provider, domain, domainConfig = null) {
   const target = String(domain || "").trim().toLowerCase();
   if (!target || target === "all") return Boolean(String(provider || "").trim());
-  return classifyDomain(provider) === target;
+  const cfg = domainConfig == null ? getLazyDomainConfig() : domainConfig;
+  return classifyDomain(provider, cfg) === target;
 }
 
 export function loadModelPrices(settingsPath = defaultSettingsPath()) {
@@ -351,6 +386,7 @@ export function summarizeUsageJsonl({
     excludedProviders != null
       ? new Set(Array.from(excludedProviders, (p) => String(p || "").trim().toLowerCase()).filter(Boolean))
       : null;
+  const domainConfig = loadDomainConfig();
   const matchFn =
     typeof matcher === "function"
       ? (p) => Boolean(matcher(p))
@@ -361,7 +397,7 @@ export function summarizeUsageJsonl({
               const key = String(p || "").trim().toLowerCase();
               return Boolean(key) && !excludedSet.has(key);
             }
-          : (p) => matchesDomain(p, targetDomain);
+          : (p) => matchesDomain(p, targetDomain, domainConfig);
   const customMatcher = typeof matcher === "function" || providerSet !== null || excludedSet !== null;
   const bounds = periodBounds(now);
   const priceTable = loadModelPrices(settingsPath);
@@ -377,7 +413,8 @@ export function summarizeUsageJsonl({
     return buildEmptyPayload(targetDomain, bounds.nowMs, "unreadable");
   }
 
-  const cacheKey = `${usagePath}\0${settingsPath}\0${targetDomain}\0${
+  const domainKey = Object.entries(domainConfig.providerDomains).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(",");
+  const cacheKey = `${usagePath}\0${settingsPath}\0${targetDomain}\0${domainKey}\0${
     providerSet ? Array.from(providerSet).sort().join(",") : ""
   }\0${excludedSet ? Array.from(excludedSet).sort().join(",") : ""}`;
   const stamp = `${st.mtimeMs}:${st.size}:${priceTable.stamp}:${bounds.dayKey}`;
@@ -419,7 +456,6 @@ export function summarizeUsageJsonl({
             consecutiveOlder = 0;
             if (fastTs < bounds.since30d || fastTs > bounds.nowMs + 3_600_000) return;
             if (!customMatcher) {
-              if (targetDomain === "mify" && !trimmed.includes('"mify')) return;
               if (targetDomain === "a6api" && !trimmed.includes('"a6api"')) return;
             }
           }
@@ -626,4 +662,5 @@ export function startUsageSidecarPoller({
 export function clearUsageJsonlCaches() {
   priceCache.clear();
   summaryCache.clear();
+  lazyDomainCache = { key: "", cfg: null };
 }
