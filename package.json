@@ -42,6 +42,10 @@
   "scripts": {
     "test": "bun test runtime.test.mjs usage-jsonl.test.mjs hygiene.test.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/comicchang/magpie-shared-lib.git"
+  },
   "keywords": [
     "magpie",
     "shared-lib",
