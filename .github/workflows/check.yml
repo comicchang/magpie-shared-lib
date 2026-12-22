@@ -1,0 +1,39 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Tests & Hygiene Guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Run unit & hygiene tests
+        run: bun test
+
+      - name: Validate architecture SVG XML
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('docs/assets/architecture-overview.svg'); print('SVG XML OK')"
+
+      - name: Verify self-sufficient .gitignore
+        run: |
+          git -c core.excludesFile=/dev/null check-ignore -q .env
+          git -c core.excludesFile=/dev/null check-ignore -q node_modules/x
+          git -c core.excludesFile=/dev/null check-ignore -q coverage/x
+          git -c core.excludesFile=/dev/null check-ignore -q .DS_Store
+          git -c core.excludesFile=/dev/null check-ignore -q .envs/state/x

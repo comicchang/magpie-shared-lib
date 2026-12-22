@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">magpie-shared-lib Architecture Overview</title>
+  <desc id="desc">Layered, unidirectional dependency architecture of magpie-shared-lib showing consumer plugins, subpath exports, domain modules, runtime primitives, and I/O boundaries.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="card-core" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172235"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="card-base" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f2336"/>
+      <stop offset="100%" stop-color="#0f2928"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <style>
+      .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Dark Card -->
+  <rect x="1" y="1" width="1198" height="558" rx="18" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="558" rx="18" fill="url(#grid)" opacity="0.65"/>
+
+  <!-- Top Accent Stripe -->
+  <rect x="40" y="26" width="84" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Title & Subtitle -->
+  <text x="40" y="58" class="sans" font-size="24" font-weight="700" fill="#f8fafc">magpie-shared-lib — Architecture Overview</text>
+  <text x="40" y="80" class="sans" font-size="13" fill="#94a3b8">Zero-dependency ESM core · Unidirectional module dependencies · All labels reflect synthetic public interfaces</text>
+
+  <!-- Status Pill -->
+  <rect x="972" y="38" width="188" height="30" rx="15" fill="#0f2928" stroke="#34d399" stroke-width="1"/>
+  <circle cx="991" cy="53" r="4" fill="#34d399"/>
+  <text x="1003" y="57" class="mono" font-size="11" font-weight="600" fill="#a7f3d0">0 npm deps · Node ≥ 20</text>
+
+  <!-- Layer Label 1: Consumer Plugins -->
+  <text x="40" y="114" class="mono" font-size="11" font-weight="600" fill="#64748b" letter-spacing="1.2">CONSUMER EXTENSIONS (MAGPIE PLUGINS)</text>
+
+  <!-- Consumer Cards -->
+  <g>
+    <rect x="40" y="124" width="262" height="58" rx="10" fill="#131c2e" stroke="#334155" stroke-width="1.2"/>
+    <text x="58" y="149" class="mono" font-size="13" font-weight="600" fill="#e2e8f0">magpie-a6api-router</text>
+    <text x="58" y="168" class="sans" font-size="11.5" fill="#94a3b8">Fail-safe routing &amp; billing dashboard</text>
+
+    <rect x="326" y="124" width="262" height="58" rx="10" fill="#131c2e" stroke="#334155" stroke-width="1.2"/>
+    <text x="344" y="149" class="mono" font-size="13" font-weight="600" fill="#e2e8f0">relay-hub</text>
+    <text x="344" y="168" class="sans" font-size="11.5" fill="#94a3b8">Multi-station balance &amp; usage monitor</text>
+
+    <rect x="612" y="124" width="262" height="58" rx="10" fill="#131c2e" stroke="#334155" stroke-width="1.2"/>
+    <text x="630" y="149" class="mono" font-size="13" font-weight="600" fill="#e2e8f0">magpie-gemini-app2api</text>
+    <text x="630" y="168" class="sans" font-size="11.5" fill="#94a3b8">OAuth failover pool &amp; sidebar panel</text>
+
+    <rect x="898" y="124" width="262" height="58" rx="10" fill="#131c2e" stroke="#334155" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="916" y="149" class="mono" font-size="13" font-weight="600" fill="#cbd5e1">Custom Extensions</text>
+    <text x="916" y="168" class="sans" font-size="11.5" fill="#94a3b8">Any ESM host or companion service</text>
+  </g>
+
+  <!-- Arrows: Consumers -> Barrel -->
+  <line x1="171" y1="182" x2="171" y2="208" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+  <line x1="457" y1="182" x2="457" y2="208" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+  <line x1="743" y1="182" x2="743" y2="208" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+  <line x1="1029" y1="182" x2="1029" y2="208" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+
+  <!-- Barrel / Subpath Entry Bar -->
+  <rect x="40" y="212" width="1120" height="42" rx="9" fill="#0c1d30" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="60" y="237" class="mono" font-size="12.5" font-weight="700" fill="#7dd3fc">index.mjs + types.d.ts</text>
+  <text x="275" y="237" class="mono" font-size="11.5" fill="#cbd5e1">Exports:   "."   |   "./runtime"   |   "./station-probe"   |   "./billing-protection"   |   "./usage-jsonl"</text>
+  <text x="1030" y="237" class="sans" font-size="11" fill="#38bdf8">ESM Only</text>
+
+  <!-- Arrows: Barrel -> 3 Domain Modules -->
+  <line x1="218" y1="254" x2="218" y2="280" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+  <line x1="600" y1="254" x2="600" y2="280" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+  <line x1="982" y1="254" x2="982" y2="280" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)"/>
+
+  <!-- Domain Modules Row -->
+  <!-- Card 1: station-probe.mjs -->
+  <g>
+    <rect x="40" y="284" width="356" height="106" rx="12" fill="url(#card-core)" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="56" y="298" width="8" height="18" rx="3" fill="#38bdf8"/>
+    <text x="72" y="312" class="mono" font-size="14" font-weight="700" fill="#f1f5f9">station-probe.mjs</text>
+    <text x="292" y="312" class="mono" font-size="10.5" fill="#38bdf8">HTTP / fetch</text>
+    <text x="56" y="335" class="sans" font-size="12" fill="#cbd5e1">Vendor-agnostic balance &amp; usage prober</text>
+    <text x="56" y="355" class="mono" font-size="11" fill="#94a3b8">• modes: "shared" | "sum" (multi-key)</text>
+    <text x="56" y="373" class="mono" font-size="11" fill="#94a3b8">• evalBalancePath · redactSecret · clamp</text>
+  </g>
+
+  <!-- Card 2: billing-protection.mjs -->
+  <g>
+    <rect x="422" y="284" width="356" height="106" rx="12" fill="url(#card-core)" stroke="#a78bfa" stroke-width="1.2"/>
+    <rect x="438" y="298" width="8" height="18" rx="3" fill="#a78bfa"/>
+    <text x="454" y="312" class="mono" font-size="14" font-weight="700" fill="#f1f5f9">billing-protection.mjs</text>
+    <text x="692" y="312" class="mono" font-size="10.5" fill="#c4b5fd">Read-Only</text>
+    <text x="438" y="335" class="sans" font-size="12" fill="#cbd5e1">Billing guard &amp; cache-breaker projection</text>
+    <text x="438" y="355" class="mono" font-size="11" fill="#94a3b8">• stations.json &amp; circuits.json ledgers</text>
+    <text x="438" y="373" class="mono" font-size="11" fill="#94a3b8">• zero network I/O · zero CLI spawn</text>
+  </g>
+
+  <!-- Card 3: usage-jsonl.mjs -->
+  <g>
+    <rect x="804" y="284" width="356" height="106" rx="12" fill="url(#card-core)" stroke="#fbbf24" stroke-width="1.2"/>
+    <rect x="820" y="298" width="8" height="18" rx="3" fill="#fbbf24"/>
+    <text x="836" y="312" class="mono" font-size="14" font-weight="700" fill="#f1f5f9">usage-jsonl.mjs</text>
+    <text x="1066" y="312" class="mono" font-size="10.5" fill="#fcd34d">512 KB tail</text>
+    <text x="820" y="335" class="sans" font-size="12" fill="#cbd5e1">Backward-tail usage.jsonl aggregator</text>
+    <text x="820" y="355" class="mono" font-size="11" fill="#94a3b8">• today / 7d / 30d · (mtimeMs, size) cache</text>
+    <text x="820" y="373" class="mono" font-size="11" fill="#94a3b8">• domain classifier · 0600 sidecar writer</text>
+  </g>
+
+  <!-- Unidirectional Arrows: Domain Modules -> runtime.mjs -->
+  <line x1="218" y1="390" x2="218" y2="418" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-emerald)"/>
+  <line x1="600" y1="390" x2="600" y2="418" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-emerald)"/>
+  <line x1="982" y1="390" x2="982" y2="418" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-emerald)"/>
+
+  <text x="230" y="409" class="mono" font-size="10" fill="#6ee7b7">readSecretFromEnv</text>
+  <text x="612" y="409" class="mono" font-size="10" fill="#6ee7b7">resolveStatePath / resolveCachePath</text>
+  <text x="994" y="409" class="mono" font-size="10" fill="#6ee7b7">loadStationsOverlay</text>
+
+  <!-- Foundation Card: runtime.mjs -->
+  <rect x="40" y="422" width="1120" height="72" rx="12" fill="url(#card-base)" stroke="#34d399" stroke-width="1.4"/>
+  <text x="60" y="446" class="mono" font-size="14.5" font-weight="700" fill="#ecfdf5">runtime.mjs</text>
+  <text x="174" y="446" class="sans" font-size="12" fill="#6ee7b7">Portable Runtime Primitives · Foundation Layer (no imports from sibling modules)</text>
+
+  <g>
+    <rect x="60" y="456" width="258" height="28" rx="6" fill="#0b1826" stroke="#1f3a52"/>
+    <text x="72" y="474" class="mono" font-size="11" fill="#cbd5e1">Paths · MAGPIE_* / DOTAI_*</text>
+
+    <rect x="330" y="456" width="266" height="28" rx="6" fill="#0b1826" stroke="#1f3a52"/>
+    <text x="342" y="474" class="mono" font-size="11" fill="#cbd5e1">Secrets · options.env / sentinel</text>
+
+    <rect x="608" y="456" width="276" height="28" rx="6" fill="#0b1826" stroke="#1f3a52"/>
+    <text x="620" y="474" class="mono" font-size="11" fill="#cbd5e1">HTTP · retry / loopback / CSRF</text>
+
+    <rect x="896" y="456" width="244" height="28" rx="6" fill="#0b1826" stroke="#1f3a52"/>
+    <text x="908" y="474" class="mono" font-size="11" fill="#cbd5e1">Lifecycle · pyCmd / stdin stop</text>
+  </g>
+
+  <!-- External Boundaries Footer -->
+  <text x="40" y="524" class="mono" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="1">BOUNDARIES:</text>
+  <rect x="132" y="509" width="218" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3"/>
+  <text x="148" y="525" class="mono" font-size="10.5" fill="#94a3b8">node:fs / os / path / crypto / net</text>
+
+  <rect x="364" y="509" width="246" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3"/>
+  <text x="380" y="525" class="mono" font-size="10.5" fill="#94a3b8">Explicit env / stations.json overlay</text>
+
+  <rect x="624" y="509" width="256" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3"/>
+  <text x="640" y="525" class="mono" font-size="10.5" fill="#94a3b8">Local usage.jsonl (read) + 0600 js</text>
+
+  <rect x="894" y="509" width="266" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3"/>
+  <text x="910" y="525" class="mono" font-size="10.5" fill="#94a3b8">No implicit disk secret scanning</text>
+</svg>

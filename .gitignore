@@ -1,0 +1,81 @@
+# 1. Local Secrets, Env, Configs, State & Runtime Locks
+/.envs/
+.env
+.env.local
+.env.*.local
+*.pid
+*.token
+*.key
+*.pem
+*.incoming.[0-9]*
+
+# 2. Package Managers, Runtimes & Test/Lint Caches
+node_modules/
+.bun/
+coverage/
+.nyc_output/
+.cache/
+.eslintcache
+.tsbuildinfo
+*.lcov
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# 3. Build & Packaging Outputs
+dist/
+build/
+out/
+*.tgz
+*.tar.gz
+*.zip
+*.o
+*.so
+*.dylib
+
+# 4. Large Binaries, Databases & Runtime Ledgers
+*.bin
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.jsonl
+*.parquet
+*.onnx
+*.pt
+
+# 5. Narrow Runtime Logs & Local Snapshots
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+bun-debug.log*
+local/
+/work/
+
+# 6. Temp Files, Backups, OS & Editor Junk
+*.tmp
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-*
+
+# 7. Local Agent & Tooling Overlays
+/.drafts/
+.agents/
+.claude/
+.codex/
+.dotai/
+.omp/
+.omo/
+.serena/
+.memsearch/
+.code-review-graph/

@@ -1,0 +1,38 @@
+name: Feature Request
+description: Propose a new vendor-neutral primitive or improvement
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem & Motivation
+      description: What cross-plugin problem does this solve? Why does it belong in shared-lib?
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Target Module
+      options:
+        - runtime.mjs
+        - billing-protection.mjs
+        - station-probe.mjs
+        - usage-jsonl.mjs
+        - New module / export
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Offline Acceptance Criteria
+      description: How can this be verified purely offline with zero external dependencies or real credentials?
+    validations:
+      required: true
+  - type: checkboxes
+    id: neutrality
+    attributes:
+      label: Design Boundaries
+      options:
+        - label: Proposal stays vendor-neutral and introduces zero runtime npm dependencies.
+          required: true

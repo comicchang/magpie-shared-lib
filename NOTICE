@@ -1,0 +1,13 @@
+magpie-shared-lib
+Copyright (c) 2026 Magpie Station Hub Contributors
+
+This project is licensed under the MIT License. See LICENSE for full terms.
+
+Standalone Zero-Dependency Declaration:
+- `magpie-shared-lib` ships zero runtime npm dependencies and relies exclusively
+  on standard Node.js / Bun built-in modules (`node:crypto`, `node:fs`,
+  `node:os`, `node:path`, `node:net`, and standard `fetch`).
+- This repository does not distribute third-party proprietary binaries,
+  API credentials, vendor endpoint lists, or private usage telemetry.
+- All example payloads, fixtures, and architecture diagrams in this repository
+  use synthetic offline data.
