@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/dependencies-0_runtime-a78bfa?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/module-ESM-fbbf24?style=flat-square" alt="ESM" />
   <img src="https://img.shields.io/badge/security-local--first-22d3ee?style=flat-square" alt="Local First" />
-  <a href="./.github/workflows/check.yml"><img src="https://img.shields.io/badge/CI-offline_hygiene_%2B_tests-60a5fa?style=flat-square" alt="CI" /></a>
 </p>
 
 <p align="center">
